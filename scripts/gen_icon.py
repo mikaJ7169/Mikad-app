@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Génère l'icône Mikadé : cœur vert foncé sur fond jaune clair."""
+"""Génère l'icône Mikadé : cœur vert foncé sur fond jaune clair.
+Sorties : icône app (1024), foreground adaptative, et tailles PWA (192/512)."""
 import struct, zlib, math, os
 
-SIZE = 1024
-
-def heart(x, y):
-    # coordonnées normalisées [-1.2, 1.2]
-    X = (x / SIZE) * 2.4 - 1.2
-    Y = 1.2 - (y / SIZE) * 2.4
+def heart(x, y, size):
+    X = (x / size) * 2.4 - 1.2
+    Y = 1.2 - (y / size) * 2.4
     X *= 1.15
     Y *= 1.1
     return (X * X + Y * Y - 0.55) ** 3 - X * X * Y * Y * Y < 0
@@ -36,21 +34,31 @@ BG = (253, 230, 138)     # jaune clair FDE68A
 HEART = (20, 61, 43)      # vert foncé 143D2B
 HEART_EDGE = (11, 46, 32) # bord 0B2E20
 
-def icon_pixel(x, y):
-    if heart(x, y):
-        # léger dégradé + bord plus sombre
-        edge = not heart(x + 6, y + 6) or not heart(x - 6, y - 6)
-        c = HEART_EDGE if edge else HEART
-        return (*c, 255)
-    return (*BG, 255)
+def icon_pixel(size):
+    def px(x, y):
+        if heart(x, y, size):
+            edge = not heart(x + size // 170 + 1, y + size // 170 + 1, size) \
+                or not heart(x - size // 170 - 1, y - size // 170 - 1, size)
+            c = HEART_EDGE if edge else HEART
+            return (*c, 255)
+        return (*BG, 255)
+    return px
 
-def fg_pixel(x, y):
-    if heart(x, y):
-        return (*HEART, 255)
-    return (0, 0, 0, 0)
+def fg_pixel(size):
+    def px(x, y):
+        if heart(x, y, size):
+            return (*HEART, 255)
+        return (0, 0, 0, 0)
+    return px
 
-out = os.path.join(os.path.dirname(__file__), '..', 'assets', 'icon')
-os.makedirs(out, exist_ok=True)
-write_png(os.path.join(out, 'mikade_icon.png'), SIZE, icon_pixel)
-write_png(os.path.join(out, 'mikade_icon_fg.png'), SIZE, fg_pixel)
+root = os.path.join(os.path.dirname(__file__), '..')
+icon_dir = os.path.join(root, 'assets', 'icon')
+pwa_dir = os.path.join(root, 'web', 'icons')
+os.makedirs(icon_dir, exist_ok=True)
+os.makedirs(pwa_dir, exist_ok=True)
+
+write_png(os.path.join(icon_dir, 'mikade_icon.png'), 1024, icon_pixel(1024))
+write_png(os.path.join(icon_dir, 'mikade_icon_fg.png'), 1024, fg_pixel(1024))
+write_png(os.path.join(pwa_dir, 'icon-192.png'), 192, icon_pixel(192))
+write_png(os.path.join(pwa_dir, 'icon-512.png'), 512, icon_pixel(512))
 print('icons ok')

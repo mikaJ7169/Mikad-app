@@ -1,0 +1,24 @@
+{
+  "name": "Mikadé",
+  "short_name": "Mikadé",
+  "description": "Votre monde à deux : agenda commun, to-do, galerie et petits mots.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FDE68A",
+  "theme_color": "#0B2E20",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

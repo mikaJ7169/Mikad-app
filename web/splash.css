@@ -1,0 +1,35 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #0B2E20;
+  height: 100%;
+  overflow: hidden;
+}
+
+#splash-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 1;
+}
+
+#splash-heart {
+  font-size: 72px;
+}
+
+#splash-title {
+  color: #FFFFFF;
+  font-family: -apple-system, Roboto, sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+#splash-subtitle {
+  color: #FDE68A;
+  font-family: -apple-system, Roboto, sans-serif;
+  font-size: 16px;
+}

@@ -5,7 +5,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../firebase_web_config.dart';
 
 class CoupleService {
   static final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -24,8 +27,14 @@ class CoupleService {
 
   static DocumentReference get coupleDoc => _db.collection('couples').doc(_coupleId);
 
+  static bool get isWeb => kIsWeb;
+
   static Future<void> ensureFirebaseReady() async {
-    await Firebase.initializeApp();
+    if (kIsWeb) {
+      await Firebase.initializeApp(options: firebaseWebConfig);
+    } else {
+      await Firebase.initializeApp();
+    }
   }
 
   static Future<void> _ensureAuth() async {
@@ -104,7 +113,7 @@ class CoupleService {
   }
 
   static Future<void> _registerToken() async {
-    if (_coupleId == null) return;
+    if (_coupleId == null || kIsWeb) return;
     try {
       final token = await _messaging.getToken();
       if (token == null) return;

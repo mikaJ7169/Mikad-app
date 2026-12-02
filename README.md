@@ -42,17 +42,18 @@ git push origin v1.0.0
 ```
 → GitHub Actions compile l'APK et le publie dans les Releases avec un lien de téléchargement.
 
-## 📱 Installation iPhone
+## 📱 Installation iPhone (web-app / PWA)
 
-Apple interdit l'installation d'un fichier comme sur Android. Deux options :
+Pas besoin de compte Apple Developer ni de l'App Store : Mikadé existe aussi en **web-app installable**.
 
-**Option A — App Store / TestFlight** (la voie officielle) :
-1. Sur un Mac : `flutter create . --platforms=ios --org com.mikade` (génère le dossier `ios/`)
-2. `open ios/Runner.xcworkspace` avec Xcode, connecte ton compte Apple
-3. Place `GoogleService-Info.plist` (Firebase) dans `ios/Runner/`
-4. Archive → TestFlight → elle installe l'app TestFlight
+1. Va sur `https://mikaj7169.github.io/Mikad-app/` depuis Safari sur l'iPhone
+2. Touche le bouton **Partager** (carré avec flèche)
+3. **« Sur l'écran d'accueil »** → Ajouter
+4. L'icône cœur Mikadé apparaît sur l'écran d'accueil et l'app s'ouvre en plein écran, comme une vraie app 💚
 
-**Option B — sans compte Apple Developer** : ouvrir l'URL de ta future web-app ou utiliser un service comme Codemagic (build cloud). Voir la doc Flutter officielle : https://docs.flutter.dev/deployment/ios
+⚠️ La web-app est publiée automatiquement par GitHub Actions à chaque modification du code (onglet **Actions** du dépôt, workflow « Web-app Mikadé »). Vérifie que GitHub Pages est activé : **Settings → Pages → Source : GitHub Actions**.
+
+Note : sur la web-app, les notifications push hors ligne ne sont pas fiables (contrainte d'Apple sur iOS) — les petits mots arrivent instantanément dans l'app, mais la petite pastille de notification peut n'apparaître que lorsqu'elle ouvre Mikadé. L'APK Android, lui, reçoit bien les push.
 
 ## 🔧 Configuration Firebase (UNE fois, ~10 min)
 
@@ -65,15 +66,21 @@ C'est le seul prérequis. Ensuite tout est 100 % automatique pour ta copine.
 5. Dans **Paramètres du projet → Vos apps** → ajoute une app **Android** :
    - Nom de package : `com.mikade.app`
    - Télécharge `google-services.json` et remplace le fichier `android/app/google-services.json` du dépôt
-6. Ajoute aussi une app **iOS** (bundle id `com.mikade.app`) si tu vises l'iPhone, et récupère `GoogleService-Info.plist`
-7. Active **Cloud Messaging** (aucune manipulation si tu crées le projet maintenant — FCM v1 est déjà actif)
-8. Publie les règles de sécurité (déjà prêtes dans `firebase/`) :
+6. Ajoute aussi une app **Web** (icône `</>`) puis :
+   - Copie la config affichée (apiKey, appId, messagingSenderId, projectId…) dans `lib/firebase_web_config.dart` (remplace les `A_REMPLACER`)
+7. Autorise le domaine de la web-app dans **Authentication → Paramètres → Domaines autorisés** : ajoute `mikaj7169.github.io`
+8. Autorise Storage côté web (CORS) une seule fois, depuis ton PC avec le CLI gcloud/gsutil :
+   ```bash
+   echo '[{"origin":["https://mikaj7169.github.io"],"method":["GET","HEAD"],"responseHeader":["Content-Type","Access-Control-Allow-Origin"],"maxAgeSeconds":3600}]' > cors.json
+   gsutil cors set cors.json gs://TON-PROJET.appspot.com
+   ```
+9. Publie les règles de sécurité (déjà prêtes dans `firebase/`) :
    ```bash
    npm i -g firebase-tools
      firebase login
    firebase deploy --only firestore:rules,storage
    ```
-9. (Facultatif mais recommandé pour les push « penses à moi ») Déploie les Cloud Functions :
+10. (Facultatif mais recommandé pour les push « penses à moi » sur Android) Déploie les Cloud Functions :
    ```bash
    cd functions && npm install && cd ..
    firebase deploy --only functions
@@ -81,7 +88,9 @@ C'est le seul prérequis. Ensuite tout est 100 % automatique pour ta copine.
    ⚠️ Les Cloud Functions demandent le plan Blaze (carte bancaire requise, mais ce projet reste gratuit à l'usage : quelques notifications/jour).
    Sans functions, l'app marche quand même : les petits mots arrivent instantanément dans l'app, simplement pas de push quand elle est fermée.
 
-10. Repousse le nouveau `google-services.json` sur GitHub, puis `git tag v1.0.1 && git push origin v1.0.1` pour générer l'APK définitif.
+11. Repousse le nouveau `google-services.json` et `firebase_web_config.dart` sur GitHub :
+    - Le tag `git tag v1.0.1 && git push origin v1.0.1` régénère l'APK Android
+    - Chaque push sur `main` republie automatiquement la web-app iPhone
 
 ## 📲 Premier démarrage
 
@@ -106,6 +115,7 @@ lib/
   screens/               # pairing, home, agenda, tasks, gallery, nudges, settings
   widgets/               # tuto overlay, écran de config Firebase
 android/                 # Projet Android complet (APK)
+web/                     # Web-app iPhone (PWA : manifest, icônes)
 functions/               # Cloud Functions (push notifications)
 firebase/                # Règles de sécurité Firestore & Storage
 scripts/gen_icon.py      # Régénère l'icône (cœur vert / jaune)
