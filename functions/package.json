@@ -1,0 +1,18 @@
+{
+  "name": "mikade-functions",
+  "version": "1.0.0",
+  "description": "Push notifications Mikadé : petit mot envoyé, nouveau moment ajouté, to-do cochée à distance.",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^5.1.1"
+  }
+}

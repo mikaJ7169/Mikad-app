@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec.lock
+
+# Android / iOS
+android/.gradle/
+android/local.properties
+android/key.properties
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+*.ipa
+*.dSYM.zip
+
+# Firebase (ne jamais committer le vrai fichier une fois configuré ? Si, tu peux :
+# le google-services.json n'est PAS secret, il est inclus dans l'APK de toute façon.)
+# functions
+functions/node_modules/
+.firebase/
+
+# Divers
+.DS_Store
+*.log
+.env
