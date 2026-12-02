@@ -17,9 +17,7 @@ ios/Flutter/flutter_export_environment.sh
 *.ipa
 *.dSYM.zip
 
-# Firebase (ne jamais committer le vrai fichier une fois configuré ? Si, tu peux :
-# le google-services.json n'est PAS secret, il est inclus dans l'APK de toute façon.)
-# functions
+# Firebase
 functions/node_modules/
 .firebase/
 
