@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../main.dart';
 import '../services/couple_service.dart';
-import '../widgets/tutorial_overlay.dart';
 
 class PairingScreen extends StatefulWidget {
   const PairingScreen({super.key});
@@ -141,6 +141,19 @@ class _PairingScreenState extends State<PairingScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(color: Color(0xFFD1E8DB)),
             ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.favorite),
+              label: const Text('Entrer dans notre espace'),
+              onPressed: () => _enterApp(),
+            ),
+            TextButton(
+              onPressed: () async {
+                await CoupleService.unpair();
+                setState(() => _createdCode = null);
+              },
+              child: const Text('Annuler et revenir'),
+            ),
           ],
         ),
       ),
@@ -211,12 +224,21 @@ class _PairingScreenState extends State<PairingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Code introuvable. Vérifie-le et réessaie.')),
         );
+      } else if (ok) {
+        _enterApp();
       }
     } catch (e) {
       _showError(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _enterApp() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainShell()),
+      (route) => false,
+    );
   }
 
   void _showError(Object e) {

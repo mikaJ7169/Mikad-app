@@ -88,22 +88,26 @@ class CoupleService {
     if (myName != null && myName.isNotEmpty) {
       await doc.reference.update({'partnerName': myName});
     }
-    final partner = (myName != null && myName.isNotEmpty)
+    final me = (myName != null && myName.isNotEmpty)
         ? myName
         : (data?['partnerName'] as String? ?? 'Ma moitié');
-    await _storePairing(clean, data?['ownerName'] as String? ?? 'Ma moitié', partner);
+    await _storePairing(
+      clean,
+      me,
+      data?['ownerName'] as String? ?? 'Ma moitié',
+    );
     await _registerToken();
     return true;
   }
 
-  static Future<void> _storePairing(String code, String partner, String me) async {
+  static Future<void> _storePairing(String code, String me, String partner) async {
     _coupleId = code;
+    _myName = me;
+    _partnerName = partner;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('coupleId', code);
-    await restoreSession();
-    if (_partnerName != partner) _partnerName = partner;
-    await prefs.setString('myName', _myName ?? me);
-    await prefs.setString('partnerName', _partnerName ?? partner);
+    await prefs.setString('myName', me);
+    await prefs.setString('partnerName', partner);
   }
 
   static Future<void> restoreSession() async {
