@@ -34,7 +34,7 @@ class MikadeTheme {
           letterSpacing: 0.5,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -84,7 +84,7 @@ class MikadeTheme {
         unselectedItemColor: Color(0xFF9CC5B0),
         type: BottomNavigationBarType.fixed,
       ),
-      tabBarTheme: const TabBarTheme(
+      tabBarTheme: const TabBarThemeData(
         labelColor: lightYellow,
         unselectedLabelColor: Color(0xFF9CC5B0),
         indicatorColor: lightYellow,
@@ -94,7 +94,7 @@ class MikadeTheme {
         contentTextStyle: const TextStyle(color: white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
