@@ -10,6 +10,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../firebase_web_config.dart';
 
 class CoupleService {
+  static const defaultTaskCategories = [
+    'Général',
+    'Séries',
+    'Lieux à visiter',
+    'Restos',
+    'Idées cadeaux',
+  ];
+
   static final FirebaseAuth _auth = FirebaseAuth.instance;
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
   static final _messaging = FirebaseMessaging.instance;
@@ -250,6 +258,11 @@ class CoupleService {
   static Stream<DocumentSnapshot> coupleStream() {
     _requirePairing();
     return coupleDoc.snapshots();
+  }
+
+  static Future<void> setTaskCategories(List<String> categories) async {
+    _requirePairing();
+    await coupleDoc.update({'taskCategories': categories});
   }
 
   static Future<void> setQuickMessages(List<String> messages) async {
