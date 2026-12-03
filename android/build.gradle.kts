@@ -17,13 +17,15 @@ subprojects {
 }
 subprojects {
     pluginManager.withPlugin("com.android.library") {
-        extensions.configure(com.android.build.api.dsl.CommonExtension::class.java) {
-            ext -> ext.compileSdk = 36
+        val androidExtension = project.extensions.getByName("android")
+        if (androidExtension is com.android.build.api.dsl.CommonExtension) {
+            androidExtension.compileSdk = 36
         }
     }
     pluginManager.withPlugin("com.android.application") {
-        extensions.configure(com.android.build.api.dsl.CommonExtension::class.java) {
-            ext -> ext.compileSdk = 36
+        val androidExtension = project.extensions.getByName("android")
+        if (androidExtension is com.android.build.api.dsl.CommonExtension) {
+            androidExtension.compileSdk = 36
         }
     }
 }
