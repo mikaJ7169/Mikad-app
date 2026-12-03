@@ -1,16 +1,15 @@
 # Mikadé 💚
 
-**Votre monde à deux** : agenda commun, to-do partagée, galerie photos/vidéos, petits mots et compte à rebours avant le prochain rendez-vous. Synchronisation instantanée entre ton Samsung et son iPhone.
+**Votre monde à deux** : agenda commun, to-do partagée, petits mots et compte à rebours avant le prochain rendez-vous. Synchronisation instantanée entre ton Samsung et son iPhone.
 
-| Accueil (compte à rebours) | Agenda | To-do | Galerie | Petits mots |
-|---|---|---|---|---|
+| Accueil (compte à rebours) | Agenda | To-do | Petits mots |
+|---|---|---|---|
 
 ## ✨ Fonctionnalités
 
 - **Accueil** — compte à rebours en direct jusqu'à votre prochain moment ensemble + compteur de jours de relation
 - **Agenda commun** — ajoutez vos rendez-vous, le prochain s'affiche automatiquement sur l'accueil
 - **To-do à deux** — liste partagée, cases à cocher visibles en temps réel (avec qui a coché)
-- **Galerie commune** — photos ET vidéos, affichage en grille dans l'onglet, plein écran, téléchargement et partage
 - **Penses à moi** — petits mots prêts à envoyer + messages perso, reçus en notification même app fermée
 - **Tutoriel intégré** — chaque onglet affiche son mini-tuto au premier lancement (rejouable depuis Réglages)
 - **Appairage ultra simple** — un code à 6 caractères à partager, aucune inscription, aucun mot de passe
@@ -62,23 +61,17 @@ C'est le seul prérequis. Ensuite tout est 100 % automatique pour ta copine.
 1. Va sur https://console.firebase.google.com → **Ajouter un projet** → nomme-le `mikade`
 2. Dans **Sécurité → Authentication** → active la méthode **Anonyme**
 3. Dans **Bases de données et stockage → Firestore** → **Créer la base de données** (mode production)
-4. Dans **Bases de données et stockage → Storage** → **Commencer** (mode production)
 5. Dans **Paramètres du projet → Vos apps** → ajoute une app **Android** :
    - Nom de package : `com.mikade.app`
    - Télécharge `google-services.json` et remplace le fichier `android/app/google-services.json` du dépôt
 6. Ajoute aussi une app **Web** (icône `</>`) puis :
    - Copie la config affichée (apiKey, appId, messagingSenderId, projectId…) dans `lib/firebase_web_config.dart` (remplace les `A_REMPLACER`)
 7. Autorise le domaine de la web-app dans **Authentication → Paramètres → Domaines autorisés** : ajoute `mikaj7169.github.io`
-8. Autorise Storage côté web (CORS) une seule fois, depuis ton PC avec le CLI gcloud/gsutil :
-   ```bash
-   echo '[{"origin":["https://mikaj7169.github.io"],"method":["GET","HEAD"],"responseHeader":["Content-Type","Access-Control-Allow-Origin"],"maxAgeSeconds":3600}]' > cors.json
-   gsutil cors set cors.json gs://TON-PROJET.appspot.com
-   ```
 9. Publie les règles de sécurité (déjà prêtes dans `firebase/`) :
    ```bash
    npm i -g firebase-tools
      firebase login
-   firebase deploy --only firestore:rules,storage
+   firebase deploy --only firestore:rules
    ```
 10. (Facultatif mais recommandé pour les push « penses à moi » sur Android) Déploie les Cloud Functions :
    ```bash
@@ -111,7 +104,7 @@ C'est le seul prérequis. Ensuite tout est 100 % automatique pour ta copine.
 lib/
   main.dart              # Point d'entrée, onglets + tuto
   theme.dart             # Couleurs et style Mikadé
-  services/couple_service.dart   # Sync Firebase (agenda, to-do, galerie, mots)
+  services/couple_service.dart   # Sync Firebase (agenda, to-do, mots)
   screens/               # pairing, home, agenda, tasks, gallery, nudges, settings
   widgets/               # tuto overlay, écran de config Firebase
 android/                 # Projet Android complet (APK)

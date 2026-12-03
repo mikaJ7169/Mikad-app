@@ -140,9 +140,8 @@ class TutoKeys {
   static const home = 'home';
   static const agenda = 'agenda';
   static const tasks = 'tasks';
-  static const gallery = 'gallery';
   static const nudges = 'nudges';
   static const settings = 'settings';
 
-  static const all = [home, agenda, tasks, gallery, nudges, settings];
+  static const all = [home, agenda, tasks, nudges, settings];
 }

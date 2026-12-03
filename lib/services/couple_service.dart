@@ -1,11 +1,9 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -193,66 +191,7 @@ class CoupleService {
 
   static Future<void> deleteTask(String id) => tasksRef.doc(id).delete();
 
-  // ---------- Galerie ----------
-
-  static CollectionReference get mediaRef => coupleDoc.collection('media');
-
-  static Stream<QuerySnapshot> mediaStream() {
-    _requirePairing();
-    return mediaRef.orderBy('createdAt', descending: true).snapshots();
-  }
-
-  static Future<void> uploadMediaBytes(Uint8List bytes,
-      {required String name, required bool isVideo}) async {
-    _requirePairing();
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
-    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
-    final path = 'couples/$_coupleId/$id.$ext';
-    final storageRef = FirebaseStorage.instance.ref().child(path);
-    await storageRef.putData(
-      bytes,
-      SettableMetadata(
-        contentType: isVideo ? 'video/mp4' : 'image/jpeg',
-      ),
-    );
-    final url = await storageRef.getDownloadURL();
-    await mediaRef.add({
-      'url': url,
-      'path': path,
-      'isVideo': isVideo,
-      'by': _myName ?? 'Moi',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  static Future<void> uploadMedia(File file, {bool isVideo = false}) async {
-    _requirePairing();
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
-    final ext = file.path.split('.').last.toLowerCase();
-    final path = 'couples/$_coupleId/$id.$ext';
-    final storageRef = FirebaseStorage.instance.ref().child(path);
-    await storageRef.putFile(
-      file,
-      isVideo
-          ? SettableMetadata(contentType: 'video/mp4')
-          : SettableMetadata(contentType: 'image/jpeg'),
-    );
-    final url = await storageRef.getDownloadURL();
-    await mediaRef.add({
-      'url': url,
-      'path': path,
-      'isVideo': isVideo,
-      'by': _myName ?? 'Moi',
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-  }
-
-  static Future<void> deleteMedia(String id, String path) async {
-    await FirebaseStorage.instance.ref().child(path).delete().catchError((_) {});
-    await mediaRef.doc(id).delete();
-  }
-
-  // ---------- Penses à moi / notifications ----------
+  // ---------- Penses  // ---------- Penses à moi / notifications ----------
 
   static CollectionReference get nudgesRef => coupleDoc.collection('nudges');
 

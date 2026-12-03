@@ -10,7 +10,6 @@ import 'screens/pairing_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/agenda_screen.dart';
 import 'screens/tasks_screen.dart';
-import 'screens/gallery_screen.dart';
 import 'screens/nudges_screen.dart';
 import 'screens/settings_screen.dart';
 import 'theme.dart';
@@ -164,20 +163,6 @@ class _MainShellState extends State<MainShell> {
         child: TasksScreen(),
       ),
       const TutorialOverlay(
-        storageKey: TutoKeys.gallery,
-        steps: [
-          TutorialStep(
-            icon: Icons.photo_library,
-            title: 'Galerie commune',
-            description:
-                'Vos photos et vidéos, visibles par vous deux. 📷 ajoute une photo, '
-                '🎥 une vidéo. Touche une image pour l\'agrandir et la télécharger, '
-                'appui long pour supprimer.',
-          ),
-        ],
-        child: GalleryScreen(),
-      ),
-      const TutorialOverlay(
         storageKey: TutoKeys.nudges,
         steps: [
           TutorialStep(
@@ -236,7 +221,6 @@ class _MainShellState extends State<MainShell> {
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Accueil'),
           BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), activeIcon: Icon(Icons.calendar_month), label: 'Agenda'),
           BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline), activeIcon: Icon(Icons.check_circle), label: 'To-do'),
-          BottomNavigationBarItem(icon: Icon(Icons.photo_library_outlined), activeIcon: Icon(Icons.photo_library), label: 'Galerie'),
           BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), activeIcon: Icon(Icons.chat_bubble), label: 'Notifs'),
           BottomNavigationBarItem(icon: Icon(Icons.settings_outlined), activeIcon: Icon(Icons.settings), label: 'Réglages'),
         ],
