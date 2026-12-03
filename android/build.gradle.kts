@@ -18,7 +18,7 @@ subprojects {
 subprojects {
     afterEvaluate {
         val androidExtension = extensions.findByName("android")
-        if (androidExtension is com.android.build.api.dsl.CommonExtension<*, *, *, *, *, *>) {
+        if (androidExtension is com.android.build.api.dsl.CommonExtension) {
             androidExtension.compileSdk = 36
         }
     }
