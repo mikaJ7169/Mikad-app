@@ -24,6 +24,29 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Color _colorFor(String? cat) => categoryColors[cat] ?? const Color(0xFF74C69D);
 
+  Future<bool> _confirmDelete(BuildContext context, String label) async {
+    final res = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer ?'),
+        content: Text('Veux-tu vraiment supprimer « $label » ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    return res ?? false;
+  }
+
   Future<void> _showAddDialog(BuildContext context) async {
     final ctrl = TextEditingController();
     var category = 'Général';
@@ -259,6 +282,11 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           child: const Icon(Icons.delete, color: Colors.white),
         ),
+        confirmDismiss: (_) async {
+          final data = doc.data() as Map<String, dynamic>;
+          return await _confirmDelete(
+              context, data['text'] as String? ?? 'cette tâche');
+        },
         onDismissed: (_) => CoupleService.deleteTask(doc.id),
         child: CheckboxListTile(
           value: done,

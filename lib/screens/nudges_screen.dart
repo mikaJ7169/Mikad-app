@@ -14,6 +14,29 @@ class NudgesScreen extends StatelessWidget {
     'Bon wee-end ensemble 💛',
   ];
 
+  Future<bool> _confirmDelete(BuildContext context, String label) async {
+    final res = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer ?'),
+        content: Text('Veux-tu vraiment supprimer « $label » ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    return res ?? false;
+  }
+
   Future<void> _send(BuildContext context, String message) async {
     try {
       await CoupleService.sendNudge(message);
@@ -47,10 +70,34 @@ class NudgesScreen extends StatelessWidget {
           ),
           if (index != null)
             TextButton(
-              onPressed: () {
-                final list = [...messages]..removeAt(index);
-                CoupleService.setQuickMessages(list);
-                Navigator.pop(ctx);
+              style: TextButton.styleFrom(
+                  foregroundColor: Colors.red.shade300),
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: ctx,
+                  builder: (dctx) => AlertDialog(
+                    title: const Text('Supprimer le raccourci ?'),
+                    content: Text(
+                        '« ${messages[index]} » sera retiré des raccourcis.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dctx, false),
+                        child: const Text('Annuler'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red.shade700),
+                        onPressed: () => Navigator.pop(dctx, true),
+                        child: const Text('Supprimer'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  final list = [...messages]..removeAt(index);
+                  await CoupleService.setQuickMessages(list);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                }
               },
               child: const Text('Supprimer'),
             ),
@@ -184,7 +231,11 @@ class NudgesScreen extends StatelessWidget {
                       ),
                       confirmDismiss: (direction) async {
                         if (direction == DismissDirection.startToEnd) {
-                          await CoupleService.deleteNudge(doc.id);
+                          final confirmed = await _confirmDelete(context,
+                              data['message'] as String? ?? 'ce mot');
+                          if (confirmed) {
+                            await CoupleService.deleteNudge(doc.id);
+                          }
                           return false;
                         }
                         await _editMessage(context, doc.id,

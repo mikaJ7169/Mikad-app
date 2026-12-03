@@ -220,19 +220,60 @@ class _PairingScreenState extends State<PairingScreen> {
     }
     setState(() => _busy = true);
     try {
-      final ok = await CoupleService.joinCouple(_codeCtrl.text);
-      if (!ok && mounted) {
+      final names = await CoupleService.fetchCoupleNames(_codeCtrl.text);
+      if (!mounted) return;
+      if (names == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Code introuvable. Vérifie-le et réessaie.')),
         );
-      } else if (ok) {
-        _enterApp();
+      } else {
+        await _chooseIdentity(names);
       }
     } catch (e) {
       _showError(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _chooseIdentity(Map<String, String> names) async {
+    final owner = names['ownerName']!;
+    final partner = names['partnerName']!;
+    String? choice;
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Qui es-tu ?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Choisis ton prénom dans ce couple :'),
+            const SizedBox(height: 12),
+            RadioListTile<String>(
+              value: owner,
+              groupValue: choice,
+              activeColor: AppColors.accent,
+              title: Text(owner),
+              onChanged: (v) => Navigator.pop(ctx, v),
+            ),
+            RadioListTile<String>(
+              value: partner,
+              groupValue: choice,
+              activeColor: AppColors.accent,
+              title: Text(partner),
+              onChanged: (v) => Navigator.pop(ctx, v),
+            ),
+          ],
+        ),
+      ),
+    ).then((v) async {
+      if (v == null) return;
+      final me = v as String;
+      final other = me == owner ? partner : owner;
+      await CoupleService.joinAs(names['coupleId']!, me, other);
+      if (mounted) _enterApp();
+    });
   }
 
   void _enterApp() {

@@ -19,6 +19,29 @@ class _AgendaScreenState extends State<AgendaScreen> {
   ];
   static const _weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
+  Future<bool> _confirmDelete(BuildContext context, String label) async {
+    final res = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer ?'),
+        content: Text('Veux-tu vraiment supprimer « $label » ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    return res ?? false;
+  }
+
   void _showError(Object e) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -30,19 +53,36 @@ class _AgendaScreenState extends State<AgendaScreen> {
     }
   }
 
-  Future<void> _showAddDialog(BuildContext context) async {
-    final titleCtrl = TextEditingController();
-    final noteCtrl = TextEditingController();
-    DateTime selected = DateTime.now().add(const Duration(days: 1));
-    DateTime endSelected = DateTime.now().add(const Duration(days: 1));
-    TimeOfDay start = const TimeOfDay(hour: 18, minute: 0);
-    TimeOfDay end = const TimeOfDay(hour: 20, minute: 0);
+  Future<void> _showAddDialog(BuildContext context,
+      {QueryDocumentSnapshot? editDoc}) async {
+    Map<String, dynamic>? editData;
+    DateTime? editStart;
+    DateTime? editEnd;
+    if (editDoc != null) {
+      editData = editDoc.data() as Map<String, dynamic>;
+      editStart = (editData['date'] as Timestamp).toDate();
+      editEnd = (editData['endDate'] as Timestamp?)?.toDate() ??
+          editStart.add(const Duration(hours: 1));
+    }
+    final titleCtrl = TextEditingController(
+        text: editData?['title'] as String? ?? '');
+    final noteCtrl = TextEditingController(
+        text: editData?['note'] as String? ?? '');
+    DateTime selected =
+        editStart ?? DateTime.now().add(const Duration(days: 1));
+    DateTime endSelected = editEnd ?? selected;
+    TimeOfDay start = TimeOfDay(
+        hour: editStart?.hour ?? 18, minute: editStart?.minute ?? 0);
+    TimeOfDay end = TimeOfDay(
+        hour: editEnd?.hour ?? 20, minute: editEnd?.minute ?? 0);
 
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Nouveau moment ensemble'),
+          title: Text(editDoc == null
+              ? 'Nouveau moment ensemble'
+              : 'Modifier le moment'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -159,12 +199,22 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   return;
                 }
                 try {
-                  await CoupleService.addEvent(
-                    titleCtrl.text.trim(),
-                    date,
-                    endDate,
-                    noteCtrl.text.trim(),
-                  );
+                  if (editDoc == null) {
+                    await CoupleService.addEvent(
+                      titleCtrl.text.trim(),
+                      date,
+                      endDate,
+                      noteCtrl.text.trim(),
+                    );
+                  } else {
+                    await CoupleService.updateEvent(
+                      editDoc.id,
+                      titleCtrl.text.trim(),
+                      date,
+                      endDate,
+                      noteCtrl.text.trim(),
+                    );
+                  }
                   if (ctx.mounted) Navigator.pop(ctx);
                 } catch (e) {
                   if (ctx.mounted) {
@@ -529,15 +579,26 @@ class _AgendaScreenState extends State<AgendaScreen> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Fermer'),
           ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _showAddDialog(context, editDoc: doc);
+            },
+            child: const Text('Modifier'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red.shade700),
             onPressed: () async {
-              Navigator.pop(ctx);
-              try {
-                await CoupleService.deleteEvent(doc.id);
-              } catch (e) {
-                _showError(e);
+              final confirmed = await _confirmDelete(
+                  ctx, data['title'] as String? ?? 'ce moment');
+              if (confirmed) {
+                Navigator.pop(ctx);
+                try {
+                  await CoupleService.deleteEvent(doc.id);
+                } catch (e) {
+                  _showError(e);
+                }
               }
             },
             child: const Text('Supprimer'),
@@ -627,10 +688,14 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 icon: Icon(Icons.delete_outline,
                     color: AppColors.muted),
                 onPressed: () async {
-                  try {
-                    await CoupleService.deleteEvent(e.key.id);
-                  } catch (err) {
-                    _showError(err);
+                  final confirmed = await _confirmDelete(context,
+                      data['title'] as String? ?? 'ce moment');
+                  if (confirmed) {
+                    try {
+                      await CoupleService.deleteEvent(e.key.id);
+                    } catch (err) {
+                      _showError(err);
+                    }
                   }
                 },
               ),

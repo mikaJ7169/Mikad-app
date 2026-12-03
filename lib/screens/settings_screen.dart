@@ -12,6 +12,46 @@ Future<void> _resetAllTutos() async {
   }
 }
 
+Future<void> _switchIdentity(BuildContext context) async {
+  try {
+    final names =
+        await CoupleService.fetchCoupleNames(CoupleService.coupleId ?? '');
+    final owner = names?['ownerName'];
+    final partner = names?['partnerName'];
+    if (owner == null || partner == null) return;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Qui es-tu ?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RadioListTile<String>(
+              value: owner,
+              groupValue: CoupleService.myName,
+              activeColor: AppColors.accent,
+              title: Text(owner),
+              onChanged: (v) => Navigator.pop(ctx, v),
+            ),
+            RadioListTile<String>(
+              value: partner,
+              groupValue: CoupleService.myName,
+              activeColor: AppColors.accent,
+              title: Text(partner),
+              onChanged: (v) => Navigator.pop(ctx, v),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null) return;
+    final other = choice == owner ? partner : owner;
+    await CoupleService.switchIdentity(choice, other);
+  } catch (e) {
+    debugPrint('changement identité: $e');
+  }
+}
+
 Future<void> _selectTheme(String name) async {
   MikadeApp.applyTheme(name);
   final prefs = await SharedPreferences.getInstance();
@@ -89,6 +129,18 @@ class SettingsScreen extends StatelessWidget {
                 }
               }
             },
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: Icon(Icons.badge, color: AppColors.accent),
+            title: Text('Tu es : ${CoupleService.myName ?? '?'}'),
+            subtitle: const Text('Ton prénom dans ce couple'),
+            trailing: TextButton(
+              onPressed: () => _switchIdentity(context),
+              child: const Text('Changer'),
+            ),
           ),
         ),
         const SizedBox(height: 12),
