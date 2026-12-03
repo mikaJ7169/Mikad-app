@@ -36,7 +36,7 @@ flutter:
 
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false
   image_path: "assets/icon/mikade_icon.png"
   adaptive_icon_background: "#FDE68A"
   adaptive_icon_foreground: "assets/icon/mikade_icon_fg.png"
