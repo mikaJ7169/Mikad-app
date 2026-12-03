@@ -60,9 +60,9 @@ Note : sur la web-app, les notifications push hors ligne ne sont pas fiables (co
 C'est le seul prérequis. Ensuite tout est 100 % automatique pour ta copine.
 
 1. Va sur https://console.firebase.google.com → **Ajouter un projet** → nomme-le `mikade`
-2. Dans **Build → Authentication** → active la méthode **Anonyme**
-3. Dans **Build → Firestore Database** → **Créer la base de données** (mode production)
-4. Dans **Build → Storage** → **Commencer** (mode production)
+2. Dans **Sécurité → Authentication** → active la méthode **Anonyme**
+3. Dans **Bases de données et stockage → Firestore** → **Créer la base de données** (mode production)
+4. Dans **Bases de données et stockage → Storage** → **Commencer** (mode production)
 5. Dans **Paramètres du projet → Vos apps** → ajoute une app **Android** :
    - Nom de package : `com.mikade.app`
    - Télécharge `google-services.json` et remplace le fichier `android/app/google-services.json` du dépôt
