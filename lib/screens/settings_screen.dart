@@ -1,5 +1,8 @@
+import '../theme.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../main.dart';
 import '../services/couple_service.dart';
 import '../widgets/tutorial_overlay.dart';
 
@@ -7,6 +10,15 @@ Future<void> _resetAllTutos() async {
   for (final key in TutoKeys.all) {
     await TutorialOverlay.resetTutoStatic(key);
   }
+}
+
+Future<void> _selectTheme(String name) async {
+  MikadeApp.applyTheme(name);
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('theme', name);
+  try {
+    await CoupleService.setTheme(name);
+  } catch (_) {}
 }
 
 class SettingsScreen extends StatelessWidget {
@@ -22,18 +34,18 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                const Icon(Icons.favorite, color: Color(0xFFFDE68A), size: 40),
+                Icon(Icons.favorite, color: AppColors.accent, size: 40),
                 const SizedBox(height: 8),
-                const Text('Votre code Mikadé',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF9CC5B0))),
+                Text('Votre code Mikadé',
+                    style: TextStyle(fontSize: 16, color: AppColors.muted)),
                 const SizedBox(height: 6),
                 Text(
                   CoupleService.coupleId ?? '—',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 6,
-                    color: Color(0xFFFDE68A),
+                    color: AppColors.accent,
                   ),
                 ),
                 TextButton.icon(
@@ -53,7 +65,7 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.event_available, color: Color(0xFFFDE68A)),
+            leading: Icon(Icons.event_available, color: AppColors.accent),
             title: const Text('Définir notre date anniversaire'),
             subtitle: const Text('Pour le compteur de jours ensemble'),
             onTap: () async {
@@ -81,8 +93,43 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Card(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.palette, color: AppColors.accent),
+                    const SizedBox(width: 12),
+                    const Text('Thème de l\'application',
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+              ...MikadePalette.all.map(
+                (p) => RadioListTile<String>(
+                  value: p.name,
+                  groupValue: AppColors.currentName,
+                  activeColor: AppColors.accent,
+                  title: Row(
+                    children: [
+                      Icon(Icons.circle, color: p.accent, size: 14),
+                      const SizedBox(width: 8),
+                      Icon(Icons.circle, color: p.bg, size: 14),
+                      const SizedBox(width: 10),
+                      Text(p.name),
+                    ],
+                  ),
+                  onChanged: (_) => _selectTheme(p.name),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
           child: ListTile(
-            leading: const Icon(Icons.school, color: Color(0xFFFDE68A)),
+            leading: Icon(Icons.school, color: AppColors.accent),
             title: const Text('Revoir le tutoriel'),
             subtitle: const Text('Rejoue les explications de chaque onglet'),
             onTap: () async {
@@ -128,10 +175,10 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        const Center(
+        Center(
           child: Text(
             'Mikadé v1.0 — fait avec 💚',
-            style: TextStyle(color: Color(0xFF9CC5B0), fontSize: 13),
+            style: TextStyle(color: AppColors.muted, fontSize: 13),
           ),
         ),
       ],

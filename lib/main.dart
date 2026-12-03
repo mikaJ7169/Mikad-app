@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,14 +36,14 @@ Future<void> _showLocalNotification(String? title, String? body) async {
     DateTime.now().millisecondsSinceEpoch ~/ 1000,
     title ?? 'Mikadé 💚',
     body ?? '',
-    const NotificationDetails(
+    NotificationDetails(
       android: AndroidNotificationDetails(
         'mikade_channel',
         'Mikadé',
         channelDescription: 'Messages et rappels de votre couple',
         importance: Importance.high,
         priority: Priority.high,
-        color: Color(0xFFFDE68A),
+        color: AppColors.accent,
       ),
       iOS: DarwinNotificationDetails(),
     ),
@@ -55,10 +56,10 @@ String firebaseInitError = '';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: MikadeTheme.deepGreen,
+    SystemUiOverlayStyle(
+      statusBarColor: AppColors.bg,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: MikadeTheme.deepGreen,
+      systemNavigationBarColor: AppColors.bg,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -76,12 +77,40 @@ Future<void> main() async {
     debugPrint('Firebase non configuré : $e');
   }
   await CoupleService.restoreSession();
+  final prefs = await SharedPreferences.getInstance();
+  AppColors.currentName =
+      prefs.getString('theme') ?? MikadePalette.vertFonce.name;
   runApp(const MikadeApp());
 }
 
-class MikadeApp extends StatelessWidget {
+class MikadeApp extends StatefulWidget {
   const MikadeApp({super.key});
 
+  static _MikadeAppState? _instance;
+
+  static void applyTheme(String name) {
+    AppColors.currentName = name;
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: AppColors.bg,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.bg,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+    );
+    _instance?.setState(() {});
+  }
+
+  @override
+  State<MikadeApp> createState() {
+    _MikadeAppState? tmp;
+    tmp = _MikadeAppState();
+    _instance = tmp;
+    return tmp;
+  }
+}
+
+class _MikadeAppState extends State<MikadeApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -117,9 +146,23 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _tab = 0;
   final _pageController = PageController();
+  StreamSubscription<DocumentSnapshot>? _themeSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _themeSub = CoupleService.coupleStream().listen((doc) {
+      final remote = (doc.data() as Map<String, dynamic>?)?['theme'] as String?;
+      if (remote != null && remote != AppColors.currentName) {
+        MikadeApp.applyTheme(remote);
+        SharedPreferences.getInstance().then((p) => p.setString('theme', remote));
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _themeSub?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -209,7 +252,7 @@ class _MainShellState extends State<MainShell> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.favorite, color: MikadeTheme.lightYellow, size: 20),
+            Icon(Icons.favorite, color: AppColors.accent, size: 20),
             const SizedBox(width: 8),
             const Text('Mikadé'),
           ],

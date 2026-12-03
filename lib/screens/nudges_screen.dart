@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/couple_service.dart';
@@ -97,8 +98,8 @@ class NudgesScreen extends StatelessWidget {
                         onLongPress: () =>
                             _showEditQuick(context, messages, i),
                         child: ActionChip(
-                          backgroundColor: const Color(0xFF143D2B),
-                          side: const BorderSide(color: Color(0xFF2D6A4F)),
+                          backgroundColor: AppColors.navBar,
+                          side: BorderSide(color: AppColors.block),
                           label: Text(
                             messages[i],
                             style: const TextStyle(color: Colors.white),
@@ -109,9 +110,9 @@ class NudgesScreen extends StatelessWidget {
                     }),
                     ActionChip(
                       backgroundColor: Colors.transparent,
-                      side: const BorderSide(color: Color(0xFFFDE68A)),
-                      label: const Icon(Icons.add,
-                          size: 18, color: Color(0xFFFDE68A)),
+                      side: BorderSide(color: AppColors.accent),
+                      label: Icon(Icons.add,
+                          size: 18, color: AppColors.accent),
                       onPressed: () => _showEditQuick(context, messages, null),
                     ),
                   ],
@@ -122,11 +123,11 @@ class NudgesScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
-              children: const [
+              children: [
                 Expanded(
                   child: Text(
                     'Raccourcis : reste appuyé pour modifier ou supprimer',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF9CC5B0)),
+                    style: TextStyle(fontSize: 11, color: AppColors.muted),
                   ),
                 ),
               ],
@@ -141,12 +142,12 @@ class NudgesScreen extends StatelessWidget {
                 }
                 final docs = snap.data?.docs ?? [];
                 if (docs.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
                       'Envoyez-vous des petits mots 💬\nIls arrivent aussi en notification.',
                       textAlign: TextAlign.center,
                       style:
-                          TextStyle(color: Color(0xFF9CC5B0), fontSize: 16),
+                          TextStyle(color: AppColors.muted, fontSize: 16),
                     ),
                   );
                 }
@@ -203,8 +204,8 @@ class NudgesScreen extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: isMe
-                                ? const Color(0xFFFDE68A)
-                                : const Color(0xFF1C4A35),
+                                ? AppColors.accent
+                                : AppColors.card,
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(18),
                               topRight: const Radius.circular(18),
@@ -223,7 +224,7 @@ class NudgesScreen extends StatelessWidget {
                                 data['message'] as String? ?? '',
                                 style: TextStyle(
                                   color: isMe
-                                      ? const Color(0xFF0B2E20)
+                                      ? AppColors.bg
                                       : Colors.white,
                                   fontSize: 15,
                                 ),
@@ -234,8 +235,8 @@ class NudgesScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isMe
-                                      ? const Color(0xFF0B2E20)
-                                      : const Color(0xFF9CC5B0),
+                                      ? AppColors.bg
+                                      : AppColors.muted,
                                 ),
                               ),
                             ],

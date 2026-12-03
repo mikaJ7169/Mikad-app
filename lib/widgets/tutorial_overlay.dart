@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -72,7 +73,7 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(step.icon, size: 48, color: const Color(0xFFFDE68A)),
+                    Icon(step.icon, size: 48, color: AppColors.accent),
                     const SizedBox(height: 16),
                     Text(
                       step.title,
@@ -87,10 +88,10 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
                     Text(
                       step.description,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         height: 1.4,
-                        color: Color(0xFFD1E8DB),
+                        color: AppColors.lightText,
                       ),
                     ),
                     const SizedBox(height: 20),

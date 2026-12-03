@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/couple_service.dart';
@@ -13,9 +14,9 @@ class _TasksScreenState extends State<TasksScreen> {
   String? _selectedCategory;
   static const defaultCategories = ['Général', 'Séries', 'Lieux à visiter', 'Restos', 'Idées cadeaux'];
 
-  static const categoryColors = <String, Color>{
-    'Général': Color(0xFF9CC5B0),
-    'Séries': Color(0xFFFDE68A),
+  static Map<String, Color> get categoryColors => <String, Color>{
+    'Général': AppColors.muted,
+    'Séries': AppColors.accent,
     'Lieux à visiter': Color(0xFF74C69D),
     'Restos': Color(0xFFB197FC),
     'Idées cadeaux': Color(0xFFF4A261),
@@ -140,11 +141,11 @@ class _TasksScreenState extends State<TasksScreen> {
           }
           final docs = snap.data?.docs ?? [];
           if (docs.isEmpty) {
-            return const Center(
+            return Center(
               child: Text(
                 'Rien de prévu…\nAjoutez vos envies et projets ici ✨',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF9CC5B0), fontSize: 16),
+                style: TextStyle(color: AppColors.muted, fontSize: 16),
               ),
             );
           }
@@ -190,11 +191,11 @@ class _TasksScreenState extends State<TasksScreen> {
                             selected: (_selectedCategory ?? 'Toutes') == c,
                             onSelected: (_) =>
                                 setState(() => _selectedCategory = c),
-                            selectedColor: const Color(0xFFFDE68A),
-                            backgroundColor: const Color(0xFF1C4A35),
+                            selectedColor: AppColors.accent,
+                            backgroundColor: AppColors.card,
                             labelStyle: TextStyle(
                               color: (_selectedCategory ?? 'Toutes') == c
-                                  ? const Color(0xFF0B2E20)
+                                  ? AppColors.bg
                                   : Colors.white,
                             ),
                           ),
@@ -212,18 +213,18 @@ class _TasksScreenState extends State<TasksScreen> {
                         padding: const EdgeInsets.only(left: 8, bottom: 12),
                         child: Text(
                           '${undone.length} à faire · ${done.length} faites 💪',
-                          style: const TextStyle(
-                              color: Color(0xFFFDE68A),
+                          style: TextStyle(
+                              color: AppColors.accent,
                               fontWeight: FontWeight.w600),
                         ),
                       ),
                     ...undone.map((d) => _tile(d, false)),
                     if (done.isNotEmpty) ...[
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(left: 8, top: 16, bottom: 8),
                         child: Text('ACCOMPLIES',
                             style: TextStyle(
-                                color: Color(0xFF9CC5B0),
+                                color: AppColors.muted,
                                 fontWeight: FontWeight.w700)),
                       ),
                       ...done.map((d) => _tile(d, true)),
@@ -266,7 +267,7 @@ class _TasksScreenState extends State<TasksScreen> {
             data['text'] as String? ?? '',
             style: TextStyle(
               decoration: done ? TextDecoration.lineThrough : null,
-              color: done ? const Color(0xFF9CC5B0) : Colors.white,
+              color: done ? AppColors.muted : Colors.white,
             ),
           ),
           subtitle: Row(

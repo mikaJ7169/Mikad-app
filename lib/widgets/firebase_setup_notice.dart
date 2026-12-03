@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:flutter/material.dart';
 
 class FirebaseSetupNotice extends StatelessWidget {
@@ -9,12 +10,12 @@ class FirebaseSetupNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(color: Color(0xFF0B2E20)),
+        decoration: BoxDecoration(color: AppColors.bg),
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 60),
-            const Icon(Icons.cloud_off, size: 80, color: Color(0xFFFDE68A)),
+            Icon(Icons.cloud_off, size: 80, color: AppColors.accent),
             const SizedBox(height: 24),
             const Text(
               'Configuration Firebase requise',
@@ -26,27 +27,27 @@ class FirebaseSetupNotice extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Mikadé n\'a pas réussi à se connecter à Firebase.\n\n'
               'Vérifie la configuration (voir README du dépôt GitHub) '
               'et ta connexion internet.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, height: 1.5, color: Color(0xFFD1E8DB)),
+              style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.lightText),
             ),
             if (error.isNotEmpty) ...[
               const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF143D2B),
+                  color: AppColors.navBar,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: SelectableText(
                   'Message d\'erreur exact :\n$error',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontFamily: 'monospace',
-                    color: Color(0xFFFDE68A),
+                    color: AppColors.accent,
                   ),
                 ),
               ),

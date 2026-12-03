@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/couple_service.dart';
@@ -34,9 +35,9 @@ class HomeScreen extends StatelessWidget {
           'Coucou $me 👋',
           style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white),
         ),
-        const Text(
+        Text(
           'Voici votre monde à deux',
-          style: TextStyle(color: Color(0xFF9CC5B0), fontSize: 15),
+          style: TextStyle(color: AppColors.muted, fontSize: 15),
         ),
       ],
     );
@@ -80,16 +81,16 @@ class HomeScreen extends StatelessWidget {
                     Text(
                       data['title'] as String? ?? 'Rendez-vous',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFDE68A),
+                        color: AppColors.accent,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       '${_fmtDate(date)} à ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}',
-                      style: const TextStyle(color: Color(0xFFD1E8DB)),
+                      style: TextStyle(color: AppColors.lightText),
                     ),
                     const SizedBox(height: 16),
                     if (diff.isNegative)
@@ -119,20 +120,20 @@ class HomeScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0B2E20),
+        color: AppColors.bg,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
           Text(
             value.toString().padLeft(2, '0'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w900,
-              color: Color(0xFFFDE68A),
+              color: AppColors.accent,
             ),
           ),
-          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF9CC5B0))),
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ),
     );
@@ -142,7 +143,7 @@ class HomeScreen extends StatelessWidget {
     final days = DateTime.now().difference(anniversary).inDays;
     return Card(
       child: ListTile(
-        leading: const Icon(Icons.all_inclusive, color: Color(0xFFFDE68A), size: 36),
+        leading: Icon(Icons.all_inclusive, color: AppColors.accent, size: 36),
         title: Text('$days jour${days.abs() > 1 ? 's' : ''} ensemble 💚'),
         subtitle: const Text('Depuis votre début'),
       ),

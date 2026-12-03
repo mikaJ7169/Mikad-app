@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/couple_service.dart';
@@ -56,7 +57,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_month, color: Color(0xFFFDE68A)),
+                    Icon(Icons.calendar_month, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextButton(
@@ -78,7 +79,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.play_arrow, color: Color(0xFFFDE68A)),
+                    Icon(Icons.play_arrow, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextButton(
@@ -94,7 +95,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.stop, color: Color(0xFFFDE68A)),
+                    Icon(Icons.stop, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextButton(
@@ -198,7 +199,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 child: Text(
                   'Erreur : ${snap.error}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFFFDE68A)),
+                  style: TextStyle(color: AppColors.accent),
                 ),
               ),
             );
@@ -243,7 +244,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
-          icon: const Icon(Icons.chevron_left, color: Color(0xFFFDE68A)),
+          icon: Icon(Icons.chevron_left, color: AppColors.accent),
           onPressed: () => setState(
             () => _month = DateTime(_month.year, _month.month - 1, 1),
           ),
@@ -257,7 +258,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.chevron_right, color: Color(0xFFFDE68A)),
+          icon: Icon(Icons.chevron_right, color: AppColors.accent),
           onPressed: () => setState(
             () => _month = DateTime(_month.year, _month.month + 1, 1),
           ),
@@ -273,8 +274,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 child: Center(
                   child: Text(
                     d,
-                    style: const TextStyle(
-                        color: Color(0xFF9CC5B0), fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: AppColors.muted, fontWeight: FontWeight.w600),
                   ),
                 ),
               ))
@@ -304,12 +305,12 @@ class _AgendaScreenState extends State<AgendaScreen> {
             margin: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: isToday
-                  ? const Color(0xFF2D6A4F)
+                  ? AppColors.block
                   : hasEvents
-                      ? const Color(0xFF1C4A35)
+                      ? AppColors.card
                       : Colors.transparent,
               border: isToday
-                  ? Border.all(color: const Color(0xFFFDE68A), width: 1.5)
+                  ? Border.all(color: AppColors.accent, width: 1.5)
                   : null,
               borderRadius: BorderRadius.circular(10),
             ),
@@ -322,7 +323,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                     fontSize: 13,
                     fontWeight: hasEvents ? FontWeight.w800 : FontWeight.w400,
                     color:
-                        hasEvents ? const Color(0xFFFDE68A) : Colors.white,
+                        hasEvents ? AppColors.accent : Colors.white,
                   ),
                 ),
                 if (hasEvents)
@@ -331,7 +332,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                     width: 5,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDE68A),
+                      color: AppColors.accent,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -383,9 +384,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2D6A4F),
+                  color: AppColors.block,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
+                  border: Border.all(color: AppColors.accent),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,9 +395,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                       child: Text(
                         data['title'] as String? ?? '',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFFDE68A),
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -408,8 +409,8 @@ class _AgendaScreenState extends State<AgendaScreen> {
                       style: const TextStyle(fontSize: 11, color: Colors.white),
                     ),
                     if ((data['note'] as String? ?? '').isNotEmpty)
-                      const Text('📝 note',
-                          style: TextStyle(fontSize: 10, color: Color(0xFF9CC5B0))),
+                      Text('📝 note',
+                          style: TextStyle(fontSize: 10, color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -422,7 +423,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFF0B2E20),
+      backgroundColor: AppColors.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -443,17 +444,17 @@ class _AgendaScreenState extends State<AgendaScreen> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF9CC5B0),
+                        color: AppColors.muted,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       '${_months[date.month - 1]} ${date.day} ${date.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFDE68A),
+                        color: AppColors.accent,
                       ),
                     ),
                   ],
@@ -466,28 +467,23 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 height: 24 * hourHeight,
                 child: Stack(
                   children: [
-                    ...List.generate(24, (h) {
+                    ...List.generate(25, (h) {
                       return Positioned(
                         top: h * hourHeight,
-                        left: 0,
+                        left: 44,
                         right: 0,
-                        child: SizedBox(
-                          height: hourHeight,
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 44,
-                                child: Text(
-                                  '${h.toString().padLeft(2, '0')}h',
-                                  style: const TextStyle(
-                                      fontSize: 10, color: Color(0xFF9CC5B0)),
-                                ),
-                              ),
-                              const Expanded(
-                                child: Divider(color: Color(0xFF143D2B)),
-                              ),
-                            ],
-                          ),
+                        child: Container(height: 1, color: AppColors.navBar),
+                      );
+                    }),
+                    ...List.generate(24, (h) {
+                      return Positioned(
+                        top: h * hourHeight - 7,
+                        left: 0,
+                        width: 40,
+                        child: Text(
+                          '${h.toString().padLeft(2, '0')}h',
+                          style: TextStyle(
+                              fontSize: 10, color: AppColors.muted),
                         ),
                       );
                     }),
@@ -523,7 +519,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
             ),
             if (note.isNotEmpty) ...[
               const SizedBox(height: 8),
-              const Text('📝 Note', style: TextStyle(color: Color(0xFFFDE68A))),
+              Text('📝 Note', style: TextStyle(color: AppColors.accent)),
               Text(note),
             ],
           ],
@@ -563,23 +559,23 @@ class _AgendaScreenState extends State<AgendaScreen> {
         .toList()
       ..sort((a, b) => a.value!.compareTo(b.value!));
     if (upcoming.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(20),
         child: Text(
           'Aucun moment prévu.\nTouche le + pour en ajouter un 💚',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFF9CC5B0), fontSize: 15),
+          style: TextStyle(color: AppColors.muted, fontSize: 15),
         ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(left: 8, bottom: 8),
           child: Text('À VENIR',
               style: TextStyle(
-                  color: Color(0xFFFDE68A), fontWeight: FontWeight.w700)),
+                  color: AppColors.accent, fontWeight: FontWeight.w700)),
         ),
         ...upcoming.map((e) {
           final data = e.key.data() as Map<String, dynamic>;
@@ -593,15 +589,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 children: [
                   Text(
                     date.day.toString(),
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFDE68A)),
+                        color: AppColors.accent),
                   ),
                   Text(
                     _months[date.month - 1].substring(0, 4),
                     style:
-                        const TextStyle(fontSize: 11, color: Color(0xFF9CC5B0)),
+                        TextStyle(fontSize: 11, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -622,14 +618,14 @@ class _AgendaScreenState extends State<AgendaScreen> {
                       '📝 ${data['note']}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF9CC5B0)),
+                      style: TextStyle(
+                          fontSize: 12, color: AppColors.muted),
                     ),
                 ],
               ),
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: Color(0xFF9CC5B0)),
+                icon: Icon(Icons.delete_outline,
+                    color: AppColors.muted),
                 onPressed: () async {
                   try {
                     await CoupleService.deleteEvent(e.key.id);

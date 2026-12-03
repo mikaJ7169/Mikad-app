@@ -221,6 +221,11 @@ class CoupleService {
   static Future<void> updateNudge(String id, String message) =>
       nudgesRef.doc(id).update({'message': message});
 
+  static Future<void> setTheme(String themeName) async {
+    _requirePairing();
+    await coupleDoc.update({'theme': themeName});
+  }
+
   static Stream<DocumentSnapshot> coupleStream() {
     _requirePairing();
     return coupleDoc.snapshots();

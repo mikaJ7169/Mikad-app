@@ -1,3 +1,4 @@
+import '../theme.dart';
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/couple_service.dart';
@@ -22,18 +23,18 @@ class _PairingScreenState extends State<PairingScreen> {
     return Scaffold(
       body: SafeArea(
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [MikadeThemeColors.deepGreen, MikadeThemeColors.darkGreen],
+              colors: [AppColors.bg, AppColors.navBar],
             ),
           ),
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
               const SizedBox(height: 40),
-              const Icon(Icons.favorite, size: 90, color: MikadeThemeColors.lightYellow),
+              Icon(Icons.favorite, size: 90, color: AppColors.accent),
               const SizedBox(height: 12),
               const Text(
                 'Mikadé',
@@ -44,12 +45,12 @@ class _PairingScreenState extends State<PairingScreen> {
                   color: Colors.white,
                 ),
               ),
-              const Text(
+              Text(
                 'Votre monde à deux',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  color: MikadeThemeColors.lightYellow,
+                  color: AppColors.accent,
                 ),
               ),
               const SizedBox(height: 48),
@@ -127,19 +128,19 @@ class _PairingScreenState extends State<PairingScreen> {
             const SizedBox(height: 12),
             Text(
               _createdCode!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 40,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 8,
-                color: MikadeThemeColors.lightYellow,
+                color: AppColors.accent,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Envoie ce code à ta moitié. Sur son téléphone, elle ouvre Mikadé, '
               'choisit « Rejoindre » et entre ce code. Tadaa ! 🎉',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFFD1E8DB)),
+              style: TextStyle(color: AppColors.lightText),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
@@ -258,8 +259,3 @@ class _PairingScreenState extends State<PairingScreen> {
   }
 }
 
-class MikadeThemeColors {
-  static const darkGreen = Color(0xFF143D2B);
-  static const deepGreen = Color(0xFF0B2E20);
-  static const lightYellow = Color(0xFFFDE68A);
-}
