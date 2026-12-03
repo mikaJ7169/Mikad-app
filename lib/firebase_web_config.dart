@@ -1,15 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 
 /// Configuration Firebase pour la version web (iPhone / PWA).
-///
-/// À remplir UNE fois depuis la console Firebase :
-/// Paramètres du projet → Vos apps → app Web → Config.
-/// (Voir README, section « Configuration Firebase », étape 5b.)
+/// Projet : mikade-2aad5
 const firebaseWebConfig = FirebaseOptions(
-  apiKey: 'A_REMPLACER',
-  appId: 'A_REMPLACER',
-  messagingSenderId: 'A_REMPLACER',
-  projectId: 'A_REMPLACER',
-  authDomain: 'A_REMPLACER.firebaseapp.com',
-  storageBucket: 'A_REMPLACER.appspot.com',
+  apiKey: 'AIzaSyDAWsM_FXJCfs_Nnn6MpsSyjEx0c4cIJDU',
+  appId: '1:232505788336:web:9beb616712e45038a03875',
+  messagingSenderId: '232505788336',
+  projectId: 'mikade-2aad5',
+  authDomain: 'mikade-2aad5.firebaseapp.com',
+  storageBucket: 'mikade-2aad5.firebasestorage.app',
 );
