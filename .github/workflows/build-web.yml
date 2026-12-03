@@ -47,6 +47,8 @@ jobs:
           cp web/icons/icon-512.png build/web/favicon.png
 
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
