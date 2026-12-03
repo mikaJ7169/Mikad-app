@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,9 +50,18 @@ Future<void> _showLocalNotification(String? title, String? body) async {
 }
 
 bool firebaseReady = false;
+String firebaseInitError = '';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: MikadeTheme.deepGreen,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: MikadeTheme.deepGreen,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   try {
     await CoupleService.ensureFirebaseReady();
     final messaging = FirebaseMessaging.instance;
@@ -62,6 +72,7 @@ Future<void> main() async {
     });
     firebaseReady = true;
   } catch (e) {
+    firebaseInitError = e.toString();
     debugPrint('Firebase non configuré : $e');
   }
   await CoupleService.restoreSession();
@@ -84,7 +95,9 @@ class MikadeApp extends StatelessWidget {
           if (prefs == null) {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
-          if (!firebaseReady) return const FirebaseSetupNotice();
+          if (!firebaseReady) {
+            return FirebaseSetupNotice(error: firebaseInitError);
+          }
           return CoupleService.isPaired
               ? const MainShell()
               : const PairingScreen();

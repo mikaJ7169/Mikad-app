@@ -78,11 +78,22 @@ class _TasksScreenState extends State<TasksScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (ctrl.text.trim().isEmpty) return;
-                await CoupleService.addTask(
-                  ctrl.text.trim(),
-                  category: category,
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
+                try {
+                  await CoupleService.addTask(
+                    ctrl.text.trim(),
+                    category: category,
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                } catch (e) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(
+                        content: Text('Erreur : ${e.toString()}'),
+                        duration: const Duration(seconds: 8),
+                      ),
+                    );
+                  }
+                }
               },
               child: const Text('Ajouter'),
             ),

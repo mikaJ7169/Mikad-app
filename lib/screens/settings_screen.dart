@@ -63,7 +63,19 @@ class SettingsScreen extends StatelessWidget {
                 firstDate: DateTime(1990),
                 lastDate: DateTime.now(),
               );
-              if (d != null) await CoupleService.setAnniversary(d);
+              if (d == null) return;
+              try {
+                await CoupleService.setAnniversary(d);
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Erreur : ${e.toString()}'),
+                      duration: const Duration(seconds: 8),
+                    ),
+                  );
+                }
+              }
             },
           ),
         ),

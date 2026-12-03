@@ -18,65 +18,98 @@ class _AgendaScreenState extends State<AgendaScreen> {
   ];
   static const _weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
+  void _showError(Object e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erreur : ${e.toString()}'),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    }
+  }
+
   Future<void> _showAddDialog(BuildContext context) async {
     final titleCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
     DateTime selected = DateTime.now().add(const Duration(days: 1));
-    TimeOfDay time = const TimeOfDay(hour: 18, minute: 0);
+    TimeOfDay start = const TimeOfDay(hour: 18, minute: 0);
+    TimeOfDay end = const TimeOfDay(hour: 20, minute: 0);
 
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           title: const Text('Nouveau moment ensemble'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Quoi ? (ex : ciné, week-end…)',
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Quoi ? (ex : ciné, week-end…)',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const Icon(Icons.calendar_month, color: Color(0xFFFDE68A)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () async {
-                        final d = await showDatePicker(
-                          context: ctx,
-                          initialDate: selected,
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime(2100),
-                        );
-                        if (d != null) setState(() => selected = d);
-                      },
-                      child: Text(
-                        '${selected.day}/${selected.month}/${selected.year}',
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(Icons.calendar_month, color: Color(0xFFFDE68A)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () async {
+                          final d = await showDatePicker(
+                            context: ctx,
+                            initialDate: selected,
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime(2100),
+                          );
+                          if (d != null) setState(() => selected = d);
+                        },
+                        child: Text(
+                          '${selected.day}/${selected.month}/${selected.year}',
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(Icons.schedule, color: Color(0xFFFDE68A)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () async {
-                        final t = await showTimePicker(context: ctx, initialTime: time);
-                        if (t != null) setState(() => time = t);
-                      },
-                      child: Text(time.format(ctx)),
+                  ],
+                ),
+                Row(
+                  children: [
+                    const Icon(Icons.schedule, color: Color(0xFFFDE68A)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () async {
+                          final t = await showTimePicker(
+                              context: ctx, initialTime: start);
+                          if (t != null) setState(() => start = t);
+                        },
+                        child: Text('Début ${start.format(ctx)}'),
+                      ),
                     ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () async {
+                          final t = await showTimePicker(
+                              context: ctx, initialTime: end);
+                          if (t != null) setState(() => end = t);
+                        },
+                        child: Text('Fin ${end.format(ctx)}'),
+                      ),
+                    ),
+                  ],
+                ),
+                TextField(
+                  controller: noteCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Note (facultatif : adresse, idée…)',
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -86,11 +119,30 @@ class _AgendaScreenState extends State<AgendaScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
-                final date = DateTime(
-                  selected.year, selected.month, selected.day, time.hour, time.minute,
-                );
-                await CoupleService.addEvent(titleCtrl.text.trim(), date);
-                if (ctx.mounted) Navigator.pop(ctx);
+                final date = DateTime(selected.year, selected.month,
+                    selected.day, start.hour, start.minute);
+                final endDate = DateTime(selected.year, selected.month,
+                    selected.day, end.hour, end.minute);
+                try {
+                  await CoupleService.addEvent(
+                    titleCtrl.text.trim(),
+                    date,
+                    endDate.isAfter(date)
+                        ? endDate
+                        : endDate.add(const Duration(days: 1)),
+                    noteCtrl.text.trim(),
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                } catch (e) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(
+                        content: Text('Erreur : ${e.toString()}'),
+                        duration: const Duration(seconds: 8),
+                      ),
+                    );
+                  }
+                }
               },
               child: const Text('Ajouter'),
             ),
@@ -108,7 +160,16 @@ class _AgendaScreenState extends State<AgendaScreen> {
         stream: CoupleService.eventsStream(),
         builder: (context, snap) {
           if (snap.hasError) {
-            return Center(child: Text('Erreur : ${snap.error}'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'Erreur : ${snap.error}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFFFDE68A)),
+                ),
+              ),
+            );
           }
           final docs = snap.data?.docs ?? [];
           final eventsByDay = <DateTime, List<QueryDocumentSnapshot>>{};
@@ -187,7 +248,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
   Widget _monthGrid(Map<DateTime, List<QueryDocumentSnapshot>> eventsByDay) {
     final firstDay = DateTime(_month.year, _month.month, 1);
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
-    final leading = (firstDay.weekday - 1); // lundi = 0
+    final leading = (firstDay.weekday - 1);
     final today = DateTime.now();
     final cells = <Widget>[];
     for (var i = 0; i < leading; i++) {
@@ -222,11 +283,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
                   day.toString(),
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight:
-                        hasEvents ? FontWeight.w800 : FontWeight.w400,
-                    color: hasEvents
-                        ? const Color(0xFFFDE68A)
-                        : Colors.white,
+                    fontWeight: hasEvents ? FontWeight.w800 : FontWeight.w400,
+                    color:
+                        hasEvents ? const Color(0xFFFDE68A) : Colors.white,
                   ),
                 ),
                 if (hasEvents)
@@ -251,65 +310,199 @@ class _AgendaScreenState extends State<AgendaScreen> {
     final rows = <Widget>[];
     for (var i = 0; i < cells.length; i += 7) {
       rows.add(
-        Row(children: cells.sublist(i, i + 7).map((c) => Expanded(child: c)).toList()),
+        Row(
+            children:
+                cells.sublist(i, i + 7).map((c) => Expanded(child: c)).toList()),
       );
     }
     return Column(children: rows);
   }
 
   void _showDayDetail(DateTime date, List<QueryDocumentSnapshot>? events) {
+    final hourHeight = 52.0;
+    final blocks = <Positioned>[];
+    if (events != null) {
+      for (final doc in events) {
+        final data = doc.data() as Map<String, dynamic>;
+        final start = (data['date'] as Timestamp).toDate();
+        final end = (data['endDate'] as Timestamp?)?.toDate() ??
+            start.add(const Duration(hours: 1));
+        final startMinutes = start.hour * 60 + start.minute;
+        final endMinutes = (end.day > start.day)
+            ? 24 * 60
+            : (end.hour * 60 + end.minute);
+        final top = startMinutes / 60.0 * hourHeight;
+        final height = (endMinutes - startMinutes) / 60.0 * hourHeight;
+        blocks.add(
+          Positioned(
+            top: top,
+            left: 52,
+            right: 8,
+            height: height < 24 ? 24 : height,
+            child: GestureDetector(
+              onTap: () => _showEventDetail(doc),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2D6A4F),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFDE68A)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        data['title'] as String? ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFFDE68A),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}'
+                      ' – ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                      style: const TextStyle(fontSize: 11, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1C4A35),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: const Color(0xFF0B2E20),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 16),
-            Text(
-              '${date.day} ${_months[date.month - 1]} ${date.year}',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFFFDE68A),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.85,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (ctx, scrollCtrl) => CustomScrollView(
+          controller: scrollCtrl,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF9CC5B0),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${_months[date.month - 1]} ${date.day} ${date.year}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFFDE68A),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            if (events == null || events.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  'Aucun moment prévu ce jour-là.',
-                  style: TextStyle(color: Color(0xFF9CC5B0)),
+            SliverToBoxAdapter(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8),
+                height: 24 * hourHeight,
+                child: Stack(
+                  children: [
+                    ...List.generate(24, (h) {
+                      return Positioned(
+                        top: h * hourHeight,
+                        left: 0,
+                        right: 0,
+                        child: SizedBox(
+                          height: hourHeight,
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 44,
+                                child: Text(
+                                  '${h.toString().padLeft(2, '0')}h',
+                                  style: const TextStyle(
+                                      fontSize: 10, color: Color(0xFF9CC5B0)),
+                                ),
+                              ),
+                              const Expanded(
+                                child: Divider(color: Color(0xFF143D2B)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    ...blocks,
+                  ],
                 ),
-              )
-            else
-              ...events.map((doc) {
-                final data = doc.data() as Map<String, dynamic>;
-                final d = (data['date'] as Timestamp).toDate();
-                return ListTile(
-                  leading: const Icon(Icons.favorite,
-                      color: Color(0xFFFDE68A)),
-                  title: Text(data['title'] as String? ?? ''),
-                  subtitle: Text(
-                    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}',
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline,
-                        color: Color(0xFF9CC5B0)),
-                    onPressed: () {
-                      CoupleService.deleteEvent(doc.id);
-                      Navigator.pop(ctx);
-                    },
-                  ),
-                );
-              }),
-            const SizedBox(height: 12),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 32)),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showEventDetail(QueryDocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final start = (data['date'] as Timestamp).toDate();
+    final end = (data['endDate'] as Timestamp?)?.toDate() ??
+        start.add(const Duration(hours: 1));
+    final note = data['note'] as String? ?? '';
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(data['title'] as String? ?? ''),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '🕐 ${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}'
+              ' → ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+            ),
+            if (note.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text('📝 Note', style: TextStyle(color: Color(0xFFFDE68A))),
+              Text(note),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Fermer'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await CoupleService.deleteEvent(doc.id);
+              } catch (e) {
+                _showError(e);
+              }
+            },
+            child: const Text('Supprimer'),
+          ),
+        ],
       ),
     );
   }
@@ -347,6 +540,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
         ...upcoming.map((e) {
           final data = e.key.data() as Map<String, dynamic>;
           final date = e.value!;
+          final end = (data['endDate'] as Timestamp?)?.toDate();
           final diff = date.difference(now);
           return Card(
             child: ListTile(
@@ -372,14 +566,20 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
-                diff.inDays > 0
-                    ? 'Dans ${diff.inDays} jour${diff.inDays > 1 ? 's' : ''}'
-                    : 'Aujourd\'hui ! 🎉',
+                '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'
+                '${end != null ? ' – ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}' : ''}'
+                ' · ${diff.inDays > 0 ? 'Dans ${diff.inDays} jour${diff.inDays > 1 ? 's' : ''}' : 'Aujourd\'hui ! 🎉'}',
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline,
                     color: Color(0xFF9CC5B0)),
-                onPressed: () => CoupleService.deleteEvent(e.key.id),
+                onPressed: () async {
+                  try {
+                    await CoupleService.deleteEvent(e.key.id);
+                  } catch (err) {
+                    _showError(err);
+                  }
+                },
               ),
             ),
           );

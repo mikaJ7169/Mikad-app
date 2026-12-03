@@ -151,11 +151,18 @@ class CoupleService {
     return eventsRef.orderBy('date', descending: false).snapshots();
   }
 
-  static Future<void> addEvent(String title, DateTime date) async {
+  static Future<void> addEvent(
+    String title,
+    DateTime start,
+    DateTime end,
+    String note,
+  ) async {
     _requirePairing();
     await eventsRef.add({
       'title': title,
-      'date': Timestamp.fromDate(date),
+      'date': Timestamp.fromDate(start),
+      'endDate': Timestamp.fromDate(end),
+      'note': note,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
