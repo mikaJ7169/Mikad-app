@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -194,6 +195,29 @@ class CoupleService {
   static Stream<QuerySnapshot> mediaStream() {
     _requirePairing();
     return mediaRef.orderBy('createdAt', descending: true).snapshots();
+  }
+
+  static Future<void> uploadMediaBytes(Uint8List bytes,
+      {required String name, required bool isVideo}) async {
+    _requirePairing();
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
+    final path = 'couples/$_coupleId/$id.$ext';
+    final storageRef = FirebaseStorage.instance.ref().child(path);
+    await storageRef.putData(
+      bytes,
+      SettableMetadata(
+        contentType: isVideo ? 'video/mp4' : 'image/jpeg',
+      ),
+    );
+    final url = await storageRef.getDownloadURL();
+    await mediaRef.add({
+      'url': url,
+      'path': path,
+      'isVideo': isVideo,
+      'by': _myName ?? 'Moi',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
   }
 
   static Future<void> uploadMedia(File file, {bool isVideo = false}) async {

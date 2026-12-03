@@ -12,16 +12,26 @@ class GalleryScreen extends StatelessWidget {
 
   Future<void> _pickAndUpload(BuildContext context, {required bool isVideo}) async {
     try {
-      final res = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: isVideo ? FileType.video : FileType.image,
-        withData: false,
       );
-      if (res == null || res.files.single.path == null) return;
-      final file = File(res.files.single.path!);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('⏳ Envoi en cours…')),
-      );
-      await CoupleService.uploadMedia(file, isVideo: isVideo);
+      if (file == null) return;
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('⏳ Envoi en cours…')),
+        );
+      }
+      final localPath = file.path;
+      if (localPath == null) {
+        final bytes = await file.readAsBytes();
+        await CoupleService.uploadMediaBytes(
+          bytes,
+          name: file.name,
+          isVideo: isVideo,
+        );
+      } else {
+        await CoupleService.uploadMedia(File(localPath), isVideo: isVideo);
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('✅ Ajouté à votre galerie !')),
