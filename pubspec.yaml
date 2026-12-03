@@ -1,5 +1,5 @@
 name: mikade
-description: Mikadé - l'application à deux : agenda commun, to-do partagée, galerie, notifications et compte à rebours.
+description: "Mikadé - l'application à deux : agenda commun, to-do partagée, galerie, notifications et compte à rebours."
 publish_to: "none"
 version: 1.0.0+1
 
