@@ -18,12 +18,12 @@ subprojects {
 subprojects {
     pluginManager.withPlugin("com.android.library") {
         extensions.configure(com.android.build.api.dsl.CommonExtension::class.java) {
-            it.compileSdk = 36
+            ext -> ext.compileSdk = 36
         }
     }
     pluginManager.withPlugin("com.android.application") {
         extensions.configure(com.android.build.api.dsl.CommonExtension::class.java) {
-            it.compileSdk = 36
+            ext -> ext.compileSdk = 36
         }
     }
 }
