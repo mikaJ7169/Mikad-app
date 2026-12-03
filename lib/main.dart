@@ -104,6 +104,13 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _tab = 0;
+  final _pageController = PageController();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -210,10 +217,21 @@ class _MainShellState extends State<MainShell> {
           ],
         ),
       ),
-      body: IndexedStack(index: _tab, children: screens),
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (i) => setState(() => _tab = i),
+        children: screens,
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _tab,
-        onTap: (i) => setState(() => _tab = i),
+        onTap: (i) {
+          _pageController.animateToPage(
+            i,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+          );
+          setState(() => _tab = i);
+        },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Accueil'),
           BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), activeIcon: Icon(Icons.calendar_month), label: 'Agenda'),

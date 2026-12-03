@@ -173,10 +173,11 @@ class CoupleService {
     return tasksRef.orderBy('createdAt', descending: false).snapshots();
   }
 
-  static Future<void> addTask(String text) async {
+  static Future<void> addTask(String text, {String category = 'Général'}) async {
     _requirePairing();
     await tasksRef.add({
       'text': text,
+      'category': category,
       'done': false,
       'createdAt': FieldValue.serverTimestamp(),
       'doneBy': null,
@@ -267,6 +268,21 @@ class CoupleService {
       'from': _myName ?? 'Moi',
       'createdAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  static Future<void> deleteNudge(String id) => nudgesRef.doc(id).delete();
+
+  static Future<void> updateNudge(String id, String message) =>
+      nudgesRef.doc(id).update({'message': message});
+
+  static Stream<DocumentSnapshot> coupleStream() {
+    _requirePairing();
+    return coupleDoc.snapshots();
+  }
+
+  static Future<void> setQuickMessages(List<String> messages) async {
+    _requirePairing();
+    await coupleDoc.update({'quickMessages': messages});
   }
 
   // ---------- Compteur de jours ----------

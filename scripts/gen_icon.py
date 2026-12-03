@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Génère l'icône Mikadé : cœur vert foncé sur fond jaune clair.
 Sorties : icône app (1024), foreground adaptative, et tailles PWA (192/512)."""
-import struct, zlib, math, os
+import struct, zlib, os
+
+SCALE = 1.7  # plus grand = cœur plus petit
 
 def heart(x, y, size):
     X = (x / size) * 2.4 - 1.2
     Y = 1.2 - (y / size) * 2.4
-    X *= 1.15
-    Y *= 1.1
+    X *= 1.15 * SCALE
+    Y *= 1.1 * SCALE
     return (X * X + Y * Y - 0.55) ** 3 - X * X * Y * Y * Y < 0
 
 def write_png(path, size, pixel_fn):
@@ -37,8 +39,8 @@ HEART_EDGE = (11, 46, 32) # bord 0B2E20
 def icon_pixel(size):
     def px(x, y):
         if heart(x, y, size):
-            edge = not heart(x + size // 170 + 1, y + size // 170 + 1, size) \
-                or not heart(x - size // 170 - 1, y - size // 170 - 1, size)
+            edge = not heart(x + size // 200 + 1, y + size // 200 + 1, size) \
+                or not heart(x - size // 200 - 1, y - size // 200 - 1, size)
             c = HEART_EDGE if edge else HEART
             return (*c, 255)
         return (*BG, 255)
