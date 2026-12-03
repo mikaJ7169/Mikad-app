@@ -33,6 +33,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
     final titleCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
     DateTime selected = DateTime.now().add(const Duration(days: 1));
+    DateTime endSelected = DateTime.now().add(const Duration(days: 1));
     TimeOfDay start = const TimeOfDay(hour: 18, minute: 0);
     TimeOfDay end = const TimeOfDay(hour: 20, minute: 0);
 
@@ -77,7 +78,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.schedule, color: Color(0xFFFDE68A)),
+                    const Icon(Icons.play_arrow, color: Color(0xFFFDE68A)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextButton(
@@ -89,6 +90,28 @@ class _AgendaScreenState extends State<AgendaScreen> {
                         child: Text('Début ${start.format(ctx)}'),
                       ),
                     ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    const Icon(Icons.stop, color: Color(0xFFFDE68A)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () async {
+                          final d = await showDatePicker(
+                            context: ctx,
+                            initialDate: endSelected,
+                            firstDate: selected,
+                            lastDate: DateTime(2100),
+                          );
+                          if (d != null) setState(() => endSelected = d);
+                        },
+                        child: Text(
+                          'Fin le ${endSelected.day}/${endSelected.month}',
+                        ),
+                      ),
+                    ),
                     Expanded(
                       child: TextButton(
                         onPressed: () async {
@@ -96,7 +119,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                               context: ctx, initialTime: end);
                           if (t != null) setState(() => end = t);
                         },
-                        child: Text('Fin ${end.format(ctx)}'),
+                        child: Text('à ${end.format(ctx)}'),
                       ),
                     ),
                   ],
@@ -121,15 +144,24 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 if (titleCtrl.text.trim().isEmpty) return;
                 final date = DateTime(selected.year, selected.month,
                     selected.day, start.hour, start.minute);
-                final endDate = DateTime(selected.year, selected.month,
-                    selected.day, end.hour, end.minute);
+                final endDate = DateTime(endSelected.year, endSelected.month,
+                    endSelected.day, end.hour, end.minute);
+                if (!endDate.isAfter(date)) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            'La fin doit être après le début — choisis une date/heure de fin plus tard.'),
+                      ),
+                    );
+                  }
+                  return;
+                }
                 try {
                   await CoupleService.addEvent(
                     titleCtrl.text.trim(),
                     date,
-                    endDate.isAfter(date)
-                        ? endDate
-                        : endDate.add(const Duration(days: 1)),
+                    endDate,
                     noteCtrl.text.trim(),
                   );
                   if (ctx.mounted) Navigator.pop(ctx);
@@ -177,9 +209,14 @@ class _AgendaScreenState extends State<AgendaScreen> {
             final data = doc.data() as Map<String, dynamic>;
             final ts = data['date'] as Timestamp?;
             if (ts == null) continue;
-            final date = ts.toDate();
-            final key = DateTime(date.year, date.month, date.day);
-            (eventsByDay[key] ??= []).add(doc);
+            final start = ts.toDate();
+            final end = (data['endDate'] as Timestamp?)?.toDate() ?? start;
+            var day = DateTime(start.year, start.month, start.day);
+            final lastDay = DateTime(end.year, end.month, end.day);
+            while (!day.isAfter(lastDay)) {
+              (eventsByDay[day] ??= []).add(doc);
+              day = DateTime(day.year, day.month, day.day + 1);
+            }
           }
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -321,16 +358,18 @@ class _AgendaScreenState extends State<AgendaScreen> {
   void _showDayDetail(DateTime date, List<QueryDocumentSnapshot>? events) {
     final hourHeight = 52.0;
     final blocks = <Positioned>[];
+    final dayStart = DateTime(date.year, date.month, date.day);
+    final dayEnd = dayStart.add(const Duration(days: 1));
     if (events != null) {
       for (final doc in events) {
         final data = doc.data() as Map<String, dynamic>;
-        final start = (data['date'] as Timestamp).toDate();
-        final end = (data['endDate'] as Timestamp?)?.toDate() ??
-            start.add(const Duration(hours: 1));
-        final startMinutes = start.hour * 60 + start.minute;
-        final endMinutes = (end.day > start.day)
-            ? 24 * 60
-            : (end.hour * 60 + end.minute);
+        final evStart = (data['date'] as Timestamp).toDate();
+        final evEnd = (data['endDate'] as Timestamp?)?.toDate() ??
+            evStart.add(const Duration(hours: 1));
+        final effStart = evStart.isBefore(dayStart) ? dayStart : evStart;
+        final effEnd = evEnd.isAfter(dayEnd) ? dayEnd : evEnd;
+        final startMinutes = effStart.difference(dayStart).inMinutes;
+        final endMinutes = effEnd.difference(dayStart).inMinutes;
         final top = startMinutes / 60.0 * hourHeight;
         final height = (endMinutes - startMinutes) / 60.0 * hourHeight;
         blocks.add(
@@ -362,10 +401,15 @@ class _AgendaScreenState extends State<AgendaScreen> {
                       ),
                     ),
                     Text(
-                      '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}'
-                      ' – ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}',
+                      '${evStart.day != evEnd.day || evEnd.difference(evStart).inHours >= 24 ? '${evStart.day}/${evStart.month} ' : ''}'
+                      '${evStart.hour.toString().padLeft(2, '0')}:${evStart.minute.toString().padLeft(2, '0')}'
+                      ' – ${evEnd.day != evStart.day ? '${evEnd.day}/${evEnd.month} ' : ''}'
+                      '${evEnd.hour.toString().padLeft(2, '0')}:${evEnd.minute.toString().padLeft(2, '0')}',
                       style: const TextStyle(fontSize: 11, color: Colors.white),
                     ),
+                    if ((data['note'] as String? ?? '').isNotEmpty)
+                      const Text('📝 note',
+                          style: TextStyle(fontSize: 10, color: Color(0xFF9CC5B0))),
                   ],
                 ),
               ),
@@ -565,10 +609,23 @@ class _AgendaScreenState extends State<AgendaScreen> {
                 data['title'] as String? ?? '',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: Text(
-                '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'
-                '${end != null ? ' – ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}' : ''}'
-                ' · ${diff.inDays > 0 ? 'Dans ${diff.inDays} jour${diff.inDays > 1 ? 's' : ''}' : 'Aujourd\'hui ! 🎉'}',
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}'
+                    '${end != null ? ' – ${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}' : ''}'
+                    ' · ${diff.inDays > 0 ? 'Dans ${diff.inDays} jour${diff.inDays > 1 ? 's' : ''}' : 'Aujourd\'hui ! 🎉'}',
+                  ),
+                  if ((data['note'] as String? ?? '').isNotEmpty)
+                    Text(
+                      '📝 ${data['note']}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF9CC5B0)),
+                    ),
+                ],
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline,
