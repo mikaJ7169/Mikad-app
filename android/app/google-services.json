@@ -1,30 +1,29 @@
 {
-  "_comment": "TEMPLATE — remplace ce fichier par le vrai google-services.json de TON projet Firebase (voir README, étape 5). Ce fichier factice permet seulement au build de réussir avant la configuration.",
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "mikade-template",
-    "storage_bucket": "mikade-template.appspot.com"
+    "project_number": "232505788336",
+    "project_id": "mikade-2aad5",
+    "storage_bucket": "mikade-2aad5.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
-        "android_client_info": {
-          "package_name": "com.mikade.app"
-        }
-      },
-      "oauth_client": [],
+        "mobilesdk_app_id": "1:232505788336:android:4a31b43142315467a03875",
+          "android_client_info": {
+           "package_name": "com.mikade.app"
+            }
+        },
+        "oauth_client": [],
       "api_key": [
-        {
-          "current_key": "AIzaSyA_PLACEHOLDER_REPLACE_ME_0000000000000"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
+          {
+            "current_key": "AIzaSyCckHfXxuUl01HXLpiwShOe-nY-Pz0DOII"
+          }
+        ],
+        "services": {
+          "appinvite_service": {
+            "other_platform_oauth_client": []
+          }
         }
       }
-    }
   ],
   "configuration_version": "1"
 }
