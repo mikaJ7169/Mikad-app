@@ -66,7 +66,7 @@ class CoupleService {
 
   static Future<String> createCouple(String myName, String partnerName) async {
     await _ensureAuth();
-    final code = _generateCode();
+    final code = await _generateCode();
     await _db.collection('couples').doc(code).set({
       'ownerName': myName,
       'partnerName': partnerName,
@@ -205,8 +205,8 @@ class CoupleService {
     await storageRef.putFile(
       file,
       isVideo
-          ? const SettableMetadata(contentType: 'video/mp4')
-          : const SettableMetadata(contentType: 'image/jpeg'),
+          ? SettableMetadata(contentType: 'video/mp4')
+          : SettableMetadata(contentType: 'image/jpeg'),
     );
     final url = await storageRef.getDownloadURL();
     await mediaRef.add({

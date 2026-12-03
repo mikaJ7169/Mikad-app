@@ -40,12 +40,9 @@ class SettingsScreen extends StatelessWidget {
                   icon: const Icon(Icons.share, size: 18),
                   label: const Text('Partager le code'),
                   onPressed: () {
-                    SharePlus.instance.share(
-                      ShareParams(
-                        text:
-                            'Rejoins-moi sur Mikadé ! Télécharge l\'app puis entre ce code : '
-                            '${CoupleService.coupleId}',
-                      ),
+                    Share.share(
+                      'Rejoins-moi sur Mikadé ! Télécharge l\'app puis entre ce code : '
+                      '${CoupleService.coupleId}',
                     );
                   },
                 ),

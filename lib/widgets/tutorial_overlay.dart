@@ -16,6 +16,11 @@ class TutorialOverlay extends StatefulWidget {
     required this.child,
   });
 
+  static Future<void> resetTutoStatic(String storageKey) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('tuto_$storageKey', false);
+  }
+
   @override
   State<TutorialOverlay> createState() => _TutorialOverlayState();
 }
@@ -40,11 +45,6 @@ class _TutorialOverlayState extends State<TutorialOverlay> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('tuto_${widget.storageKey}', true);
     setState(() => _visible = false);
-  }
-
-  static Future<void> resetTutoStatic(String storageKey) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('tuto_$storageKey', false);
   }
 
   @override

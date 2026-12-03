@@ -54,12 +54,13 @@ class TasksScreen extends StatelessWidget {
               ),
             );
           }
-          final undone = docs
-              .where((d) => !(d.data() as Map<String, dynamic>)['done'] as bool)
-              .toList();
-          final done = docs
-              .where((d) => (d.data() as Map<String, dynamic>)['done'] as bool)
-              .toList();
+          bool isDone(QueryDocumentSnapshot d) {
+            final data = d.data() as Map<String, dynamic>;
+            return data['done'] as bool? ?? false;
+          }
+
+          final undone = docs.where((d) => !isDone(d)).toList();
+          final done = docs.where(isDone).toList();
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [

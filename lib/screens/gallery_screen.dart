@@ -46,7 +46,7 @@ class GalleryScreen extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('💾 Enregistré : ${file.path}')),
         );
-        SharePlus.instance.share(ShareParams(files: [XFile(file.path)], text: 'Mikadé'));
+        Share.shareXFiles([XFile(file.path)], text: 'Mikadé');
       }
     } catch (e) {
       if (context.mounted) {
