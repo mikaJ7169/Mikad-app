@@ -23,6 +23,12 @@
     <div id="splash-title">Mikadé</div>
     <div id="splash-subtitle">Votre monde à deux</div>
   </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash-container');
+      if (s) s.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" defer></script>
 </body>
 </html>

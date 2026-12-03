@@ -27,6 +27,7 @@ class CoupleService {
   static DocumentReference get coupleDoc => _db.collection('couples').doc(_coupleId);
 
   static bool get isWeb => kIsWeb;
+  static bool firebaseUp = false;
 
   static Future<void> ensureFirebaseReady() async {
     if (kIsWeb) {
@@ -34,6 +35,7 @@ class CoupleService {
     } else {
       await Firebase.initializeApp();
     }
+    firebaseUp = true;
   }
 
   static Future<void> _ensureAuth() async {

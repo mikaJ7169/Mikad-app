@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,15 +66,18 @@ Future<void> main() async {
   );
   try {
     await CoupleService.ensureFirebaseReady();
-    final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission();
-    FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
-    FirebaseMessaging.onMessage.listen((msg) {
-      _showLocalNotification(msg.notification?.title, msg.notification?.body);
-    });
     firebaseReady = true;
-  } catch (e) {
-    firebaseInitError = e.toString();
+    if (!kIsWeb) {
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission();
+      FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
+      FirebaseMessaging.onMessage.listen((msg) {
+        _showLocalNotification(msg.notification?.title, msg.notification?.body);
+      });
+    }
+  } catch (e, st) {
+    firebaseReady = CoupleService.firebaseUp;
+    firebaseInitError = '$e\n${st.toString().split('\n').take(3).join('\n')}';
     debugPrint('Firebase non configuré : $e');
   }
   await CoupleService.restoreSession();
