@@ -449,10 +449,24 @@ class _TasksScreenState extends State<TasksScreen> {
         ),
         confirmDismiss: (_) async {
           final data = doc.data() as Map<String, dynamic>;
-          return await _confirmDelete(
+          final confirmed = await _confirmDelete(
               context, data['text'] as String? ?? 'cette tâche');
+          if (confirmed) {
+            try {
+              await CoupleService.deleteTask(doc.id);
+            } catch (e) {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Erreur : ${e.toString()}'),
+                    duration: const Duration(seconds: 8),
+                  ),
+                );
+              }
+            }
+          }
+          return false;
         },
-        onDismissed: (_) => CoupleService.deleteTask(doc.id),
         child: CheckboxListTile(
           value: done,
           onChanged: (v) => CoupleService.toggleTask(doc.id, v ?? false),

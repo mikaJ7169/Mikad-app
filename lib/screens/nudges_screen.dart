@@ -234,7 +234,18 @@ class NudgesScreen extends StatelessWidget {
                           final confirmed = await _confirmDelete(context,
                               data['message'] as String? ?? 'ce mot');
                           if (confirmed) {
-                            await CoupleService.deleteNudge(doc.id);
+                            try {
+                              await CoupleService.deleteNudge(doc.id);
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Erreur : ${e.toString()}'),
+                                    duration: const Duration(seconds: 8),
+                                  ),
+                                );
+                              }
+                            }
                           }
                           return false;
                         }
